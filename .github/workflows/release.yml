@@ -1,8 +1,7 @@
-# Temp caller workflow for the shared OxDock release pipeline.
-# Written locally only: nothing has been pushed anywhere. The
-# pipeline pin below is the rust-oxdock branch name; a real
-# GitHub run needs that branch pushed (by the repo owner) so the
-# ref exists, pinning this workflow file's repository.
+# Caller for the shared OxDock release pipeline. All logic lives
+# in the reusable workflow; this file only declares the dispatch
+# inputs and forwards them. Add `secrets: inherit` on the job
+# when publishing to a registry (not needed here: publish=false).
 name: release
 
 on:
@@ -13,72 +12,21 @@ on:
         required: true
         type: string
       dry_run:
+        description: "Dry run only (no publish, binaries, tag, or release)"
         required: false
         default: true
         type: boolean
       staging_branch:
+        description: "Release branch to dispatch from (defaults to the resolved release branch)"
         required: false
         default: ""
         type: string
 
-concurrency:
-  group: release-${{ inputs.dry_run && 'dry-run' || 'live' }}
-  cancel-in-progress: false
-
-permissions:
-  contents: read
-
-cache-mode: none
-
 jobs:
-  prepare:
-    uses: jzombie/rust-oxdock/.github/workflows/generic-prepare-release.yml@383-feat-pipeline-templated-installer-scripts-installshinstallps1-generated-per-product-from-manifest-config
+  release:
+    permissions: {contents: write}
+    uses: jzombie/rust-oxdock/.github/workflows/generic-release.yml@383-feat-pipeline-templated-installer-scripts-installshinstallps1-generated-per-product-from-manifest-config
     with:
       confirm_version: ${{ inputs.confirm_version }}
       dry_run: ${{ inputs.dry_run }}
       staging_branch: ${{ inputs.staging_branch }}
-
-  release:
-    if: ${{ !inputs.dry_run }}
-    needs: [prepare]
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment: release
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ needs.prepare.outputs.commit_sha }}
-      - uses: jzombie/rust-oxdock/.github/actions/generic-finalize-release@383-feat-pipeline-templated-installer-scripts-installshinstallps1-generated-per-product-from-manifest-config
-        with:
-          version: ${{ needs.prepare.outputs.version }}
-          staging_branch: ${{ needs.prepare.outputs.staging_branch }}
-          has_artifacts: ${{ needs.prepare.outputs.has_artifacts }}
-          github_release: ${{ needs.prepare.outputs.github_release }}
-          dry_run: "false"
-          pipeline_ref: ${{ needs.prepare.outputs.pipeline_ref }}
-          pipeline_sha: ${{ needs.prepare.outputs.pipeline_sha }}
-          commit_sha: ${{ needs.prepare.outputs.commit_sha }}
-
-  release-dry-run:
-    if: ${{ inputs.dry_run }}
-    needs: [prepare]
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ needs.prepare.outputs.commit_sha }}
-      - uses: jzombie/rust-oxdock/.github/actions/generic-finalize-release@383-feat-pipeline-templated-installer-scripts-installshinstallps1-generated-per-product-from-manifest-config
-        with:
-          version: ${{ needs.prepare.outputs.version }}
-          staging_branch: ${{ needs.prepare.outputs.staging_branch }}
-          has_artifacts: ${{ needs.prepare.outputs.has_artifacts }}
-          github_release: ${{ needs.prepare.outputs.github_release }}
-          dry_run: "true"
-          pipeline_ref: ${{ needs.prepare.outputs.pipeline_ref }}
-          pipeline_sha: ${{ needs.prepare.outputs.pipeline_sha }}
-          commit_sha: ${{ needs.prepare.outputs.commit_sha }}

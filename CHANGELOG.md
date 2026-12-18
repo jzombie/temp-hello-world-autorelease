@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-18
+
+- Release workflow simplified to a single `generic-release.yml` reusable-workflow call: this repo only declares dispatch inputs and forwards them, with prepare and both finalize shapes owned by the shared pipeline.
+
 ## [0.1.3] - 2026-12-18
 
 - Unix installer off-PATH guidance is now copy-pastable: separate commands for this shell and for future shells (macOS `~/.zprofile`, Linux `~/.bashrc`).
