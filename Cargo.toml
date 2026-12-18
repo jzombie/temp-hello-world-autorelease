@@ -10,7 +10,7 @@ publish = false
 # pipeline: the resolver derives the installer product (first
 # bin) and both installer bases (from repository above).
 [package.metadata.release]
-release_branch = "pre-release"
+release_branch = "main"
 release_bins = ["hello-world"]
 release_targets = ["aarch64-apple-darwin"]
 release_installer_variant = "generic"
