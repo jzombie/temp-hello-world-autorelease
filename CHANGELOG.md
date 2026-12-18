@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-18
+
+- Unix installer off-PATH guidance is now copy-pastable: separate commands for this shell and for future shells (macOS `~/.zprofile`, Linux `~/.bashrc`).
+- Fixed the Unix installer aborting after a successful install when `HOME` is unset and the destination is off PATH.
+
 ## [0.1.2] - 2026-12-18
 
 - PowerShell installer no longer hangs silently on Windows PowerShell 5.1: it now forces TLS 1.2 and times out stalled downloads after 60 seconds instead of waiting indefinitely.
