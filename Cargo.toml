@@ -1,0 +1,16 @@
+[package]
+name = "hello-world"
+version = "0.1.0"
+edition = "2021"
+description = "Temp hello-world binary used to exercise the OxDock release pipeline."
+repository = "https://github.com/jzombie/temp-hello-world-autorelease"
+publish = false
+
+# The entire downstream configuration for the shared release
+# pipeline: the resolver derives the installer product (first
+# bin) and both installer bases (from repository above).
+[package.metadata.release]
+release_branch = "pre-release"
+release_bins = ["hello-world"]
+release_targets = ["aarch64-apple-darwin"]
+release_installer_variant = "generic"
