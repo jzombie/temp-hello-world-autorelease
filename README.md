@@ -4,18 +4,17 @@ Temp hello-world binary configured to release through the shared
 OxDock pipeline (`generic-prepare-release` + finalize) on the
 rust-oxdock branch
 `383-feat-pipeline-templated-installer-scripts-installshinstallps1-generated-per-product-from-manifest-config`.
-Nothing here has been pushed anywhere; this directory is local
-only.
 
 ## Configuration
 
 All of it is the `[package.metadata.release]` table in
 `Cargo.toml`: `release_bins = ["hello-world"]`,
 `release_installer_variant = "generic"`, and
-`release_targets = ["aarch64-apple-darwin"]` (pinned to the
-local host so the sole leg is the first leg, the one that
-generates installers; delete the key for the default five
-targets). The resolver derives
+`release_targets` listing `aarch64-apple-darwin` first (the
+host leg, also the first leg that generates installers),
+then `x86_64-unknown-linux-musl` and
+`x86_64-pc-windows-msvc` for the GitHub-hosted Linux and
+Windows legs. The resolver derives
 the installer product (`hello-world`, first bin) and both
 installer bases from the single `repository` field above it:
 `https://github.com/jzombie/temp-hello-world-autorelease/releases/latest/download`
@@ -33,7 +32,8 @@ The same pipeline entries were executed locally against this
 directory with `PIPELINE_DIR` pointing at the local rust-oxdock
 checkout (working tree, including unpushed fixes):
 
-1. `DO_RESOLVE` produced a one-leg plan plus
+1. `DO_RESOLVE` produced a three-leg plan (macOS, Linux
+   x86_64, Windows x86_64) plus
    `installer_variant=generic`, `installer_product=hello-world`,
    and the derived bases above. The internal contract gate
    echoed all five declared extras to `GITHUB_OUTPUT`.

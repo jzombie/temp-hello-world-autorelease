@@ -12,5 +12,9 @@ publish = false
 [package.metadata.release]
 release_branch = "main"
 release_bins = ["hello-world"]
-release_targets = ["aarch64-apple-darwin"]
+release_targets = [
+  "aarch64-apple-darwin",
+  "x86_64-unknown-linux-musl",
+  "x86_64-pc-windows-msvc",
+]
 release_installer_variant = "generic"
