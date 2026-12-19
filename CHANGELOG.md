@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-19
+
+- Test OxDock release pipeline at v0.55.0-alpha
+
 ## [0.1.5] - 2026-12-18
 
 - Installer test release: no binary changes. This version exists only to exercise the installer scripts as they are currently generated and staged by the shared release pipeline.
