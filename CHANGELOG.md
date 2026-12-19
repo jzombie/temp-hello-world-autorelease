@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-18
+
+- Installer test release: no binary changes. This version exists only to exercise the installer scripts as they are currently generated and staged by the shared release pipeline.
+
 ## [0.1.4] - 2026-12-18
 
 - Release workflow simplified to a single `generic-release.yml` reusable-workflow call: this repo only declares dispatch inputs and forwards them, with prepare and both finalize shapes owned by the shared pipeline.
