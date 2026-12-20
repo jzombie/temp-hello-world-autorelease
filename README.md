@@ -10,11 +10,14 @@ rust-oxdock branch
 All of it is the `[package.metadata.release]` table in
 `Cargo.toml`: `release_bins = ["hello-world"]`,
 `release_installer_variant = "generic"`, and
-`release_targets` listing `aarch64-apple-darwin` first (the
+`release_targets` listing the full generic-installer range:
+`aarch64-apple-darwin` first (the
 host leg, also the first leg that generates installers),
-then `x86_64-unknown-linux-musl` and
-`x86_64-pc-windows-msvc` for the GitHub-hosted Linux and
-Windows legs. The resolver derives
+then `x86_64-apple-darwin@macos-latest` (named inline: Intel
+Mac is outside the resolver's default-five runner table),
+`x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`,
+`x86_64-pc-windows-msvc`, and `aarch64-pc-windows-msvc`
+for the GitHub-hosted Mac, Linux, and Windows legs. The resolver derives
 the installer product (`hello-world`, first bin) and both
 installer bases from the single `repository` field above it:
 `https://github.com/jzombie/temp-hello-world-autorelease/releases/latest/download`

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-20
+
+- Release targets widened to the full generic-installer range: Intel Mac,
+  ARM Linux, and ARM Windows legs added to the existing Mac, Linux, and
+  Windows x86_64 legs.
+- Test hardended OxDock installer recipes ([409-installer-download-hardening-remaining-outer-fetch-engine-and-stall-timeouts](https://github.com/jzombie/rust-oxdock/pull/413))
+
 ## [0.1.6] - 2026-12-19
 
 - Test OxDock release pipeline at v0.55.0-alpha

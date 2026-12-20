@@ -12,9 +12,16 @@ publish = false
 [package.metadata.release]
 release_branch = "main"
 release_bins = ["hello-world"]
+# Full generic-installer range: both Macs, both Linux musl
+# arches, both Windows MSVC arches. `x86_64-apple-darwin` names
+# its runner inline because it is outside the resolver's
+# default-five runner table; the other five infer theirs.
 release_targets = [
   "aarch64-apple-darwin",
+  "x86_64-apple-darwin@macos-latest",
   "x86_64-unknown-linux-musl",
+  "aarch64-unknown-linux-musl",
   "x86_64-pc-windows-msvc",
+  "aarch64-pc-windows-msvc",
 ]
 release_installer_variant = "generic"
