@@ -1,70 +1,64 @@
 # temp-hello-world-autorelease
 
-Temp hello-world binary configured to release through the shared
-OxDock pipeline (`generic-prepare-release` + finalize) on the
-rust-oxdock branch
-`383-feat-pipeline-templated-installer-scripts-installshinstallps1-generated-per-product-from-manifest-config`.
+Throwaway test fixture for the shared [OxDock](https://github.com/jzombie/rust-oxdock)
+release pipeline, as applied to a generic [Rust](https://www.rust-lang.org/) project. The binary itself does
+nothing beyond printing its package name and version; the point of this repo is
+exercising the pipeline end to end (resolve, build matrix, generated
+installers, checksums, and release publication), so pipeline changes can be
+validated against a minimal consumer before they are trusted downstream.
 
-## Configuration
+This is not a product or a library. There is no application logic to maintain
+here, and nothing is published to crates.io.
 
-All of it is the `[package.metadata.release]` table in
-`Cargo.toml`: `release_bins = ["hello-world"]`,
-`release_installer_variant = "generic"`, and
-`release_targets` listing the full generic-installer range:
-`aarch64-apple-darwin` first (the
-host leg, also the first leg that generates installers),
-then `x86_64-apple-darwin@macos-latest` (named inline: Intel
-Mac is outside the resolver's default-five runner table),
-`x86_64-unknown-linux-musl`, `aarch64-unknown-linux-musl`,
-`x86_64-pc-windows-msvc`, and `aarch64-pc-windows-msvc`
-for the GitHub-hosted Mac, Linux, and Windows legs. The resolver derives
-the installer product (`hello-world`, first bin) and both
-installer bases from the single `repository` field above it:
-`https://github.com/jzombie/temp-hello-world-autorelease/releases/latest/download`
-and `.../releases/download`. No crates.io publishing
-(`publish = false`, and `release_publish_crates_io` unset).
+## Caller workflow
 
-`.github/workflows/release.yml` is the caller workflow. It pins
-the reusable prepare workflow and the finalize action to the
-branch above. `release_oxfile` is omitted everywhere, so the
-pipeline default Rust release file applies.
+`.github/workflows/release.yml` contains no release logic. It declares the
+dispatch inputs, grants `contents: write`, and forwards everything to the
+pipeline's reusable workflow at the ref pinned in its `uses:` line. Updating
+the pipeline means updating that pin (and this file's inputs if the pipeline's
+interface changes). Nothing here needs to change. See the workflow file itself
+for the current inputs.
 
-## Local proof (run by the generator of this scaffold)
+Add `secrets: inherit` to the job only when publishing somewhere that needs
+credentials. It is not needed here.
 
-The same pipeline entries were executed locally against this
-directory with `PIPELINE_DIR` pointing at the local rust-oxdock
-checkout (working tree, including unpushed fixes):
+## How a release flows
 
-1. `DO_RESOLVE` produced a three-leg plan (macOS, Linux
-   x86_64, Windows x86_64) plus
-   `installer_variant=generic`, `installer_product=hello-world`,
-   and the derived bases above. The internal contract gate
-   echoed all five declared extras to `GITHUB_OUTPUT`.
-2. `DO_BUILD` for the `aarch64-apple-darwin` leg built the
-   binary, packed `hello-world-aarch64-apple-darwin.tar.gz`,
-   and generated `install.sh`/`install.ps1` on that first leg,
-   with the derived bases baked in as `LATEST_BASE`/`TAG_BASE`.
-3. With `SHA256SUMS` written beside them (the sweep step's job
-   in CI), the generated `install.sh` installed the binary from
-   a `file://` base into `local-install-test/`, and the
-   installed binary prints its hello line.
+1. **Resolve**: the pipeline reads the project manifest, derives the
+   installer product and download bases, and turns the declared targets into
+   a leg plan (target + runner per leg).
+2. **Build**: each leg builds the declared binaries for its target and packs
+   a per-bin, per-target archive.
+3. **Installers and checksums**: the first leg generates `install.sh` and
+   `install.ps1` from the generic templates with the derived bases baked in;
+   a sweep writes `SHA256SUMS` beside the artifacts.
+4. **Finalize**: the pipeline creates the tag and GitHub release and uploads
+   the archives, installers, and checksums. A dry run performs steps 1 to 3 but
+   stops before any of this.
 
-Local quirk: both checkouts live under a path containing
-spaces, and the generator invocation is a shell-joined argv, so
-cargo received a split `--manifest-path`. The local runs above
-went through space-free symlinks under the system temp dir
-(`links/oxdock-rs`, `links/temp-hello-world-autorelease`).
-GitHub runner paths contain no spaces and are unaffected.
+## Cutting a release
 
-Outputs to inspect: `local-release-out/` (leg artifacts) and
-`local-install-test/` (installed binary). Both are gitignored.
+Prerequisites, generally: the pinned pipeline ref must be reachable from this
+repo's host, workflow permissions must allow `contents: write`, and any
+release environment the repo or pipeline requires must exist.
 
-## Seeing a real GitHub release
+1. Bump the version and add a `CHANGELOG.md` entry. This repo is a fixture,
+   so the changes being tested are usually the workflow pin and target list
+   rather than the binary.
+2. Dispatch the release workflow with the version to release set to exactly
+   the bumped version, and dry run on. Inspect the resolved leg plan, the
+   derived installer product/bases, and the built artifacts.
+3. Re-dispatch with dry run off to publish. Download the generated
+   `install.sh` / `install.ps1` from the release and smoke-test them against
+   the artifacts before trusting the installer changes.
 
-Not done here, by instruction (never push). When you want it:
-push the rust-oxdock branch yourself so the pin resolves, create
-`jzombie/temp-hello-world-autorelease`, push this directory to
-it (branches `main` and `pre-release`), create the `release`
-environment, set workflow permissions to read-and-write, then
-dispatch the `release` workflow from `pre-release` with
-`confirm_version=0.1.0`, first with `dry_run` on.
+## Local development
+
+```sh
+cargo run --release   # prints: hello from <package-name> v<version>
+cargo build --release
+```
+
+Working on the pipeline itself is out of scope for this repo. Take changes
+there and validate them here by moving the pin in the caller workflow and
+running the dry-run flow above.
