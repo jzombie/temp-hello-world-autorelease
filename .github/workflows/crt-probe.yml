@@ -1,0 +1,31 @@
+name: crt-probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install stable Rust (host target only)
+        shell: pwsh
+        run: rustup toolchain install stable --profile minimal
+      - name: Baseline build (dynamic CRT default)
+        shell: pwsh
+        run: |
+          cargo build --release
+          Copy-Item target\release\hello-world.exe baseline.exe
+      - name: Static CRT build (RUSTFLAGS=+crt-static)
+        shell: pwsh
+        run: |
+          $env:RUSTFLAGS = "-C target-feature=+crt-static"
+          cargo build --release --target-dir target-static
+          Copy-Item target-static\release\hello-world.exe crtstatic.exe
+      - name: Upload probe binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: crt-probe
+          path: |
+            baseline.exe
+            crtstatic.exe
