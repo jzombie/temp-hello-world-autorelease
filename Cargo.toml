@@ -1,6 +1,6 @@
 [package]
 name = "hello-world"
-version = "0.1.8"
+version = "0.1.9"
 edition = "2021"
 description = "Temp hello-world binary used to exercise the OxDock release pipeline."
 repository = "https://github.com/jzombie/temp-hello-world-autorelease"

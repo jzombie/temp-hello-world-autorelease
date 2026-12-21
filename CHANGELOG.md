@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.9] - 2026-12-21
+
+- Test OxDock release pipeline at v0.55.1-alpha
+
 ## [0.1.8] - 2026-12-21
 
 - The program now prints a one-row table named `CARGO_ENCODED_RUSTFLAGS` showing the extra build flags used, or `(none)` if there were none.
