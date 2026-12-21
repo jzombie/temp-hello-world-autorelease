@@ -1,18 +1,22 @@
 fn main() {
-    // Cargo synthesizes `CARGO_ENCODED_RUSTFLAGS` (flags joined by U+001F)
-    // for build scripts, reflecting `RUSTFLAGS`, `CARGO_ENCODED_RUSTFLAGS`,
-    // and config-file rustflags alike, but does not set it when invoking
-    // rustc. Re-export it via `rustc-env` so the binary embeds the flags
-    // it was actually compiled with, readable via
-    // `option_env!("CARGO_ENCODED_RUSTFLAGS")` in `src/main.rs`.
-    println!("cargo:rerun-if-env-changed=CARGO_ENCODED_RUSTFLAGS");
-    println!("cargo:rerun-if-env-changed=RUSTFLAGS");
+    // Cargo sets CARGO_ENCODED_RUSTFLAGS in this process's environment:
+    // the effective rustflags (from RUSTFLAGS and/or config), joined
+    // by U+001F; empty if none.
     let encoded = std::env::var("CARGO_ENCODED_RUSTFLAGS").unwrap_or_default();
-    // `rustc-env` output is line-based, so keep any newline that happens
-    // to be inside a flag from corrupting the build script protocol.
+
+    // Newlines would break Cargo's one-directive-per-line protocol.
     let encoded: String = encoded
         .chars()
         .map(|c| if c == '\n' || c == '\r' { ' ' } else { c })
         .collect();
-    println!("cargo:rustc-env=CARGO_ENCODED_RUSTFLAGS={encoded}");
+
+    // Cargo does not set CARGO_ENCODED_RUSTFLAGS for rustc, so relay
+    // the value to the compiler as EMBEDDED_RUSTFLAGS.
+    println!("cargo:rustc-env=EMBEDDED_RUSTFLAGS={encoded}");
+
+    // Re-run this script if the flags Cargo computed change between
+    // builds. Watching this one variable covers every input
+    // (RUSTFLAGS, shell-set CARGO_ENCODED_RUSTFLAGS, config), because
+    // Cargo folds all of them into the value read above.
+    println!("cargo:rerun-if-env-changed=CARGO_ENCODED_RUSTFLAGS");
 }

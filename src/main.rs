@@ -5,9 +5,9 @@ fn main() {
         env!("CARGO_PKG_VERSION")
     );
     println!();
-    // Set for this crate by `build.rs` (see there for why the build script
-    // bridge is needed); empty when compiled without extra compiler flags.
-    let encoded_rustflags = option_env!("CARGO_ENCODED_RUSTFLAGS").unwrap_or("");
+    // Set by build.rs (relaying Cargo's CARGO_ENCODED_RUSTFLAGS);
+    // read at compile time here and baked into the binary.
+    let encoded_rustflags = option_env!("EMBEDDED_RUSTFLAGS").unwrap_or("");
     let rustflags = decode_rustflags(encoded_rustflags);
     print!(
         "{}",
@@ -15,12 +15,8 @@ fn main() {
     );
 }
 
-/// Decode a `CARGO_ENCODED_RUSTFLAGS` value into a display string.
-///
-/// Cargo encodes the flags passed to rustc as a single string with the
-/// flags joined by U+001F (unit separator), e.g. `-C<US>debuginfo=2`.
-/// Joining the decoded flags with spaces reproduces the equivalent
-/// `RUSTFLAGS` value. An empty encoding (no flags) displays as `(none)`.
+/// Split the U+001F-joined flags and rejoin with spaces for display;
+/// empty (no flags) displays as `(none)`.
 fn decode_rustflags(encoded: &str) -> String {
     let flags: Vec<&str> = encoded
         .split('\u{1f}')
