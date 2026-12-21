@@ -1,9 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.8] - 2026-12-21
 
 - The program now prints a one-row table named `CARGO_ENCODED_RUSTFLAGS` showing the extra build flags used, or `(none)` if there were none.
 - CI now runs the tests on every platform.
+- Test Windows static-CRT build pipeline ([412-release-pipeline-env-rustflags-inside-if-in-cargo_build-is-block-scoped-away-windows-binaries-ship-dynamic-msvc-crt]https://github.com/jzombie/rust-oxdock/pull/416)
 
 ## [0.1.7] - 2026-12-20
 
