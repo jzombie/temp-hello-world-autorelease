@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Binary output now includes a table displaying `CARGO_ENCODED_RUSTFLAGS` — the compiler flags used at compile time — so release builds can be checked for the flags they were actually built with. The value is captured by the build script and shows `(none)` when built without extra flags.
+- CI now runs the test suite on every release target, each on a native-arch runner, with a smoke run of the built binary.
 
 ## [0.1.7] - 2026-12-20
 

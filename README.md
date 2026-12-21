@@ -62,6 +62,10 @@ cargo run --release   # prints: hello from <package-name> v<version>, then a
 cargo build --release
 ```
 
+Tests run in GitHub Actions (`.github/workflows/test.yml`) on a
+native runner for every release target, so each platform executes
+them natively rather than cross-compiling them unchecked.
+
 Working on the pipeline itself is out of scope for this repo. Take changes
 there and validate them here by moving the pin in the caller workflow and
 running the dry-run flow above.
