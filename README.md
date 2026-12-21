@@ -2,7 +2,8 @@
 
 Throwaway test fixture for the shared [OxDock](https://github.com/jzombie/rust-oxdock)
 release pipeline, as applied to a generic [Rust](https://www.rust-lang.org/) project. The binary itself does
-nothing beyond printing its package name and version; the point of this repo is
+nothing beyond printing its package name and version and a table of the
+compiler flags it was compiled with; the point of this repo is
 exercising the pipeline end to end (resolve, build matrix, generated
 installers, checksums, and release publication), so pipeline changes can be
 validated against a minimal consumer before they are trusted downstream.
@@ -55,9 +56,15 @@ release environment the repo or pipeline requires must exist.
 ## Local development
 
 ```sh
-cargo run --release   # prints: hello from <package-name> v<version>
+cargo run --release   # prints: hello from <package-name> v<version>, then a
+                      # table whose CARGO_ENCODED_RUSTFLAGS row shows the
+                      # compiler flags used at compile time (`(none)` if none)
 cargo build --release
 ```
+
+Tests run in GitHub Actions (`.github/workflows/test.yml`) on a
+native runner for every release target, so each platform executes
+them natively rather than cross-compiling them unchecked.
 
 Working on the pipeline itself is out of scope for this repo. Take changes
 there and validate them here by moving the pin in the caller workflow and
