@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.10] - 2026-12-23
+
+- Test shell script installer paths in release notes ([433-add-shell-script-installer-paths-to-release-notes](https://github.com/jzombie/rust-oxdock/pull/434))
+
 ## [0.1.9] - 2026-12-21
 
 - Test OxDock release pipeline at v0.55.1-alpha
