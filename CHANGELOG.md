@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.12] - 2026-12-24
+
+- Test reverted install retry loop
+
 ## [0.1.11] - 2026-12-24
 
 - Test OxDock pipeline [pre-release](https://github.com/jzombie/rust-oxdock/tree/pre-release)
