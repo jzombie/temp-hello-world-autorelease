@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.13] - 2026-12-24
+
+- Test usage example
+
 ## [0.1.12] - 2026-12-24
 
 - Test reverted install retry loop

@@ -1,6 +1,6 @@
 [package]
 name = "hello-world"
-version = "0.1.12"
+version = "0.1.13"
 edition = "2024"
 description = "Temp hello-world binary used to exercise the OxDock release pipeline."
 repository = "https://github.com/jzombie/temp-hello-world-autorelease"
@@ -25,3 +25,8 @@ release_targets = [
   "aarch64-pc-windows-msvc",
 ]
 release_installer_variant = "generic"
+# Captured usage for the pipeline test: a manual echo stands in
+# for real --help output so a preview shows a Usage section.
+release_usage_commands = [
+  { title = "hello-world", command = "echo Usage: hello-world - prints a greeting and the embedded rustflags table. It takes no arguments." },
+]

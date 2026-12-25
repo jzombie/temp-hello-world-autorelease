@@ -16,6 +16,11 @@ on:
         required: false
         default: true
         type: boolean
+      preview_release_notes:
+        description: "Preview only: run resolve, show the exact release notes, then stop (no validate, build, stage, publish, tag, or release; implies dry semantics regardless of dry_run)"
+        required: false
+        default: false
+        type: boolean
       staging_branch:
         description: "Release branch to dispatch from (defaults to the resolved release branch)"
         required: false
@@ -25,8 +30,9 @@ on:
 jobs:
   release:
     permissions: {contents: write}
-    uses: jzombie/rust-oxdock/.github/workflows/generic-release.yml@remove-installer-retry-loop
+    uses: jzombie/rust-oxdock/.github/workflows/generic-release.yml@453-add-captured-usage-section-to-release-notes-and-preview-only-release-dispatch
     with:
       confirm_version: ${{ inputs.confirm_version }}
-      dry_run: ${{ inputs.dry_run }}
+      dry_run: ${{ inputs.dry_run || inputs.preview_release_notes }}
+      preview_release_notes: ${{ inputs.preview_release_notes }}
       staging_branch: ${{ inputs.staging_branch }}
